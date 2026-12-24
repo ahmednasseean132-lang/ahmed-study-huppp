@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ahmed Study Hub Pro | منصة أحمد للدراسة والعبادة وتطوير الذات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'Tajawal', 'system-ui', 'sans-serif'] },
+          colors: {
+            night: { 950: '#070b14', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * { font-family: 'Cairo', system-ui, sans-serif; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148,163,184,.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-night-950 dark:text-slate-100 min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Toast Box -->
+  <div id="toast-box" class="fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-full px-2 pointer-events-none"></div>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="text-lg font-extrabold"></h3>
+        <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-night-800 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Topbar -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-night-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebar()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-night-800 flex items-center justify-center">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div>
+        <h1 class="font-extrabold text-sm text-sky-600 dark:text-sky-400">Ahmed Study Hub Pro</h1>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">تالتة ثانوي • علمي علوم</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleSimpleMode()" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-xs font-bold">مبسط</button>
+      <button onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-night-800 flex items-center justify-center">
+        <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+        <i class="fa-solid fa-moon dark:hidden text-indigo-600"></i>
+      </button>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-40 h-screen w-72 bg-white dark:bg-night-900 border-l border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0 shrink-0">
+    <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg">
+          <i class="fa-solid fa-user-doctor text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base leading-tight">Ahmed Study Hub Pro</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">ثانوية عامة • علمي علوم</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar()" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 dark:bg-night-800 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="mx-4 mt-4 p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/20">
+      <div class="flex items-center justify-between text-xs mb-1">
+        <span class="font-bold text-sky-700 dark:text-sky-300" id="sb-rank">المستوى 0</span>
+        <span class="font-extrabold" id="sb-xp">0 XP</span>
+      </div>
+      <div class="w-full h-2 bg-slate-200 dark:bg-night-800 rounded-full overflow-hidden">
+        <div id="sb-bar" class="h-full bg-gradient-to-l from-sky-400 to-indigo-500 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5" id="sb-hours">0.0 ساعة مذاكرة فعلية</p>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto scrollbar-thin p-4 space-y-1">
+      <button data-page="home" onclick="navigate('home')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-gauge-high w-5"></i><span>لوحة التحكم</span></button>
+      <button data-page="schedule" onclick="navigate('schedule')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-calendar-week w-5"></i><span>الجدول الذكي</span></button>
+      <button data-page="subjects" onclick="navigate('subjects')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-book-medical w-5"></i><span>المواد والمحاضرات</span></button>
+      <button data-page="books" onclick="navigate('books')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-square-poll-vertical w-5"></i><span>الكتب والدرجات</span></button>
+      <button data-page="vocab" onclick="navigate('vocab')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-language w-5"></i><span>الكلمات والقطع</span></button>
+      <button data-page="focus" onclick="navigate('focus')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-stopwatch w-5"></i><span>مؤقت Pomodoro</span></button>
+      <button data-page="religion" onclick="navigate('religion')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-mosque w-5"></i><span>القسم الديني والمواقيت</span></button>
+      <button data-page="academy" onclick="navigate('academy')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-seedling w-5"></i><span>تطوير الذات والمكتبة</span></button>
+      <button data-page="self" onclick="navigate('self')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-heart w-5"></i><span>أحمد ونفسه</span></button>
+      <button data-page="nasheed" onclick="navigate('nasheed')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-headphones w-5"></i><span>مشغل الأناشيد</span></button>
+      <button data-page="reports" onclick="navigate('reports')" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-chart-line w-5"></i><span>التقارير والنسخ</span></button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="toggleTheme()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-xs font-bold">ليلي/نهاري</button>
+        <button onclick="toggleSimpleMode()" id="btn-simple" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-xs font-bold">وضع مبسط</button>
+      </div>
+      <button onclick="exportBackup()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+        <i class="fa-solid fa-download"></i><span>تصدير نسخة JSON</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full pb-28">
+    <div id="page-root" class="space-y-6"></div>
+  </main>
+
+  <!-- Persistent Audio Bar -->
+  <div id="audio-bar" class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-night-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-music"></i></div>
+      <div class="truncate">
+        <div id="audio-title" class="text-xs font-extrabold truncate">لا يوجد نشيد قيد التشغيل</div>
+        <div id="audio-sub" class="text-[10px] text-slate-500">مشغل محلي MP3 • يخضع لسعة المتصفح</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="seekAudio(-10)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-night-800 text-xs font-bold">-10ث</button>
+      <button onclick="toggleAudioPlay()" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold"><i id="audio-play-icon" class="fa-solid fa-play"></i></button>
+      <button onclick="seekAudio(10)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-night-800 text-xs font-bold">+10ث</button>
+      <input type="range" min="0" max="1" step="0.05" value="0.8" onchange="setAudioVolume(this.value)" class="w-20" />
+    </div>
+    <audio id="nasheed-audio" class="hidden"></audio>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ahmed_study_hub_clean_v2';
+    const LEGACY_KEY = 'ash-v1';
+    const DB_NAME = 'AhmedStudyHubAudioDB';
+
+    const SUBJECTS = [
+      { id: 'ar', name: 'اللغة العربية', color: '#ec4899' },
+      { id: 'en', name: 'اللغة الإنجليزية', color: '#8b5cf6' },
+      { id: 'bio', name: 'الأحياء', color: '#10b981' },
+      { id: 'chem', name: 'الكيمياء', color: '#0ea5e9' },
+      { id: 'phy', name: 'الفيزياء', color: '#6366f1' },
+      { id: 'geo', name: 'الجيولوجيا', color: '#f59e0b' },
+    ];
+
+    const BOOK_SOURCES = {
+      chem: ['التفوق', 'مندليف', 'الواجب', 'الامتحان'],
+      phy: ['الامتحان', 'عبد المعبود', 'واجب عبد المعبود', 'امتحان عبد المعبود', 'التفوق'],
+      bio: ['الامتحان', 'التفوق'],
+      geo: ['الامتحان', 'التفوق'],
+      ar: ['كيان', 'الامتحان', 'محمد صلاح', 'تدريبات الثانوية العامة', 'اختبر نفسك'],
+      en: ['المعاصر', 'العمالقة', 'قطع الفهم', 'قطع القراءة', 'الكلمات'],
+    };
+
+    const MASTERY_STAGES = [
+      'مشاهدة الشرح', 'فهم الدرس وشرحه بطريقتي', 'المذاكرة والحفظ',
+      'التسميع', 'حل الأسئلة', 'اختبار الإتقان'
+    ];
+
+    const DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    const DEFAULT_SCHEDULE = [
+      { id: 'sch-sat-bio', day: 6, subject: 'الأحياء', time: '06:00', durationMin: 90 },
+      { id: 'sch-sun-chem', day: 0, subject: 'الكيمياء', time: '06:00', durationMin: 90 },
+      { id: 'sch-sun-geo', day: 0, subject: 'الجيولوجيا', time: '14:30', durationMin: 90 },
+      { id: 'sch-mon-phy', day: 1, subject: 'الفيزياء', time: '06:00', durationMin: 90 },
+      { id: 'sch-tue-ar', day: 2, subject: 'اللغة العربية', time: '06:00', durationMin: 90 },
+      { id: 'sch-wed-bg', day: 3, subject: 'الأحياء والجيولوجيا', time: '16:00', durationMin: 120 },
+      { id: 'sch-thu-phy', day: 4, subject: 'الفيزياء', time: '06:00', durationMin: 90 },
+    ];
+
+    const ADHKAR = {
+      morning: [
+        { id: 'm1', text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ', count: 1, source: 'صحيح مسلم' },
+        { id: 'm2', text: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ', count: 1, source: 'سنن الترمذي' },
+        { id: 'm3', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', count: 100, source: 'صحيح مسلم' },
+      ],
+      evening: [
+        { id: 'e1', text: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ', count: 1, source: 'صحيح مسلم' },
+        { id: 'e2', text: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', count: 3, source: 'صحيح مسلم' },
+      ],
+      sleep: [
+        { id: 's1', text: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', count: 1, source: 'صحيح البخاري' },
+        { id: 's2', text: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', count: 1, source: 'صحيح البخاري' },
+      ],
+      prayer: [
+        { id: 'p1', text: 'أَسْتَغْفِرُ اللَّهَ (ثلاثًا) اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ', count: 1, source: 'صحيح مسلم' },
+        { id: 'p2', text: 'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ', count: 33, source: 'صحيح مسلم' },
+      ],
+      home: [
+        { id: 'h1', text: 'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ (عند الخروج)', count: 1, source: 'سنن أبي داود والترمذي' },
+        { id: 'h2', text: 'بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا (عند الدخول)', count: 1, source: 'سنن أبي داود' },
+      ],
+    };
+
+    const ACADEMY_TRACKS = [
+      'بناء الشخصية', 'الانضباط والعادات', 'الذكاء الاجتماعي', 'التفكير النقدي',
+      'مهارات الحوار والإقناع', 'اتخاذ القرار', 'إدارة الوقت', 'فهم النفس والسلوك',
+      'القيادة وتحمل المسؤولية', 'الثقافة العامة'
+    ];
+
+    const BOOKS_LIB = [
+      { id: 'atomic', title: 'العادات الذرية', author: 'جيمس كلير', idea: 'التحسين المستمر بنسبة صغيرة يوميًا يصنع أثرًا تراكميًا.', prompt: 'ما أصغر عادة يمكنك ربطها بجدول مذاكرتك اليوم؟' },
+      { id: 'thinking', title: 'التفكير السريع والبطيء', author: 'دانيال كانيمان', idea: 'التمييز بين الاستجابة السريعة الحدسية والتحليل البطيء المتأني.', prompt: 'أين تتسرع عادة في حل أسئلة الامتحان؟' },
+      { id: 'worry', title: 'دع القلق وابدأ الحياة', author: 'ديل كارنيجي', idea: 'تفكيك القلق إلى خطوات عملية وحصر ما يمكن التحكم فيه.', prompt: 'ما الأمر الوحيد الذي يمكنك إنجازه الآن بدل القلق؟' },
+      { id: 'friends', title: 'كيف تكسب الأصدقاء وتؤثر في الناس', author: 'ديل كارنيجي', idea: 'الاهتمام الصادق بالآخرين وحسن الاستماع.', prompt: 'كيف تطبق الإنصات الفعال مع أسرتك وزملائك؟' },
+      { id: 'habits7', title: 'العادات السبع للناس الأكثر فعالية', author: 'ستيفن كوفي', idea: 'الانتقال من رد الفعل إلى المبادرة وتحديد الأولويات.', prompt: 'ما نشاطك الأهم الذي يخدم هدفك طويل المدى؟' },
+      { id: 'mindset', title: 'العقلية', author: 'كارول دويك', idea: 'عقلية النمو ترى التحدي فرصة للتعلم لا حكمًا على الذات.', prompt: 'كيف تعيد صياغة خطأ تكرر في مادة علمية؟' },
+      { id: 'power', title: 'قوة العادات', author: 'تشارلز دوهيج', idea: 'حلقة الإشارة والروتين والمكافأة.', prompt: 'ما الإشارة التي تبدأ بها جلسة مذاكرتك؟' },
+      { id: 'thinkagain', title: 'فكر مرة أخرى', author: 'آدم جرانت', idea: 'مراجعة القناعات وتحديث الرأي عند ظهور دليل جديد.', prompt: 'ما الفكرة الدراسية التي تحتاج لإعادة اختبار فهمك لها؟' },
+    ];
+
+    function cleanState() {
+      return {
+        theme: 'dark',
+        simpleMode: false,
+        xp: 0,
+        totalFocusMinutes: 0,
+        schedule: DEFAULT_SCHEDULE.slice(),
+        completedFixed: {},
+        lectures: [],
+        books: [],
+        tasks: [],
+        vocab: [],
+        vocabDailyTarget: 10,
+        vocabIntervals: [1, 4, 7, 14, 30],
+        passages: [],
+        arabicReading: [],
+        adhkarProgress: {},
+        tasbeeh: 0,
+        quranWird: { surah: 'البقرة', pagesToday: 0, targetPages: 4 },
+        prayersLog: {},
+        prayerCity: 'Cairo',
+        prayerMethod: 5,
+        prayerCache: null,
+        academyNotes: {},
+        bookNotes: {},
+        journalEntries: [],
+        playlists: ['الافتراضية'],
+        favorites: [],
+        pomodoro: { focusMin: 25, shortBreakMin: 5, longBreakMin: 15, sessionsBeforeLong: 4, autoNext: false },
+        legacyImportedNotice: false,
+      };
+    }
+
+    function loadState() {
+      const def = cleanState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...def, ...JSON.parse(raw) };
+        const legacyRaw = localStorage.getItem(LEGACY_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          return {
+            ...def,
+            tasks: Array.isArray(legacy.tasks) ? legacy.tasks : [],
+            lectures: Array.isArray(legacy.lectures) ? legacy.lectures : [],
+            legacyImportedNotice: true,
+          };
+        }
+      } catch {}
+      return def;
+    }
+
+    let state = loadState();
+    let currentPage = 'home';
+    let activeSubject = 'ar';
+    let activeAdhkarTab = 'morning';
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSidebar();
+      } catch {
+        toast('تعذر الحفظ المحلي في المتصفح.', 'error');
+      }
+    }
+
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
+    function subjectName(id) { return (SUBJECTS.find(s => s.id === id) || {}).name || id; }
+    function formatTime12(t) {
+      let [h, m] = (t || '06:00').split(':').map(Number);
+      const p = h >= 12 ? 'م' : 'ص';
+      h = h === 0 ? 12 : h > 12 ? h - 12 : h;
+      return `${h}:${String(m || 0).padStart(2, '0')} ${p}`;
+    }
+
+    function toast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const cls = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-slate-950', info: 'bg-sky-600 text-white' }[type] || 'bg-sky-600 text-white';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-sm font-bold ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const m = document.getElementById('modal-overlay');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeModal() {
+      const m = document.getElementById('modal-overlay');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      state.theme = dark ? 'dark' : 'light';
+      saveState();
+    }
+    function toggleSimpleMode() {
+      state.simpleMode = !state.simpleMode;
+      saveState();
+      render();
+      toast(state.simpleMode ? 'تم تفعيل الوضع المبسط.' : 'تم إيقاف الوضع المبسط.', 'info');
+    }
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+
+    function navigate(page) {
+      currentPage = page;
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.page === page;
+        b.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm bg-sky-600 text-white shadow-md transition'
+          : 'nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-night-800 transition';
+      });
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      }
+      render();
+    }
+
+    function updateSidebar() {
+      const level = Math.floor(state.xp / 100);
+      const pct = state.xp % 100;
+      document.getElementById('sb-rank').textContent = `المستوى ${level}`;
+      document.getElementById('sb-xp').textContent = `${state.xp} XP`;
+      document.getElementById('sb-bar').style.width = `${pct}%`;
+      document.getElementById('sb-hours').textContent = `${(state.totalFocusMinutes / 60).toFixed(1)} ساعة مذاكرة فعلية`;
+    }
+
+    let pomoMode = 'focus';
+    let pomoSec = state.pomodoro.focusMin * 60;
+    let pomoTimer = null;
+    let pomoDoneCount = 0;
+
+    function pomoPaint() {
+      const el = document.getElementById('pomo-clock');
+      if (!el) return;
+      const m = String(Math.floor(pomoSec / 60)).padStart(2, '0');
+      const s = String(pomoSec % 60).padStart(2, '0');
+      el.textContent = `${m}:${s}`;
+    }
+    function pomoStart() {
+      if (pomoTimer) return;
+      pomoTimer = setInterval(() => {
+        if (pomoSec > 0) { pomoSec--; pomoPaint(); return; }
+        clearInterval(pomoTimer); pomoTimer = null;
+        if (pomoMode === 'focus') {
+          const mins = state.pomodoro.focusMin;
+          state.totalFocusMinutes += mins;
+          state.xp += Math.max(10, Math.round(mins / 2));
+          pomoDoneCount++;
+          saveState();
+          toast(`أحسنت! تم تسجيل ${mins} دقيقة تركيز.`, 'success');
+          pomoMode = (pomoDoneCount % state.pomodoro.sessionsBeforeLong === 0) ? 'long' : 'short';
+          pomoSec = (pomoMode === 'long' ? state.pomodoro.longBreakMin : state.pomodoro.shortBreakMin) * 60;
+        } else {
+          pomoMode = 'focus';
+          pomoSec = state.pomodoro.focusMin * 60;
+        }
+        pomoPaint();
+        if (state.pomodoro.autoNext) pomoStart();
+      }, 1000);
+    }
+    function pomoPause() { clearInterval(pomoTimer); pomoTimer = null; }
+    function pomoReset() {
+      pomoPause();
+      pomoMode = 'focus';
+      pomoSec = state.pomodoro.focusMin * 60;
+      pomoPaint();
+    }
+
+    let audioDb = null;
+    let audioTracks = [];
+    function openAudioDB() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('tracks', { keyPath: 'id' });
+        req.onsuccess = () => { audioDb = req.result; res(audioDb); };
+        req.onerror = () => rej(req.error);
+      });
+    }
+    async function loadAudioTracks() {
+      try {
+        const db = audioDb || await openAudioDB();
+        const tx = db.transaction('tracks', 'readonly');
+        const req = tx.objectStore('tracks').getAll();
+        req.onsuccess = () => { audioTracks = req.result || []; if (currentPage === 'nasheed') render(); };
+      } catch {}
+    }
+    async function addAudioFiles(fileList) {
+      const db = audioDb || await openAudioDB();
+      for (const file of Array.from(fileList || [])) {
+        const item = { id: Date.now() + Math.random(), name: file.name, playlist: state.playlists[0] || 'الافتراضية', blob: file };
+        await new Promise((res, rej) => {
+          const tx = db.transaction('tracks', 'readwrite');
+          tx.objectStore('tracks').put(item);
+          tx.oncomplete = res; tx.onerror = rej;
+        });
+      }
+      toast('تمت إضافة الملفات الصوتية محليًا.', 'success');
+      loadAudioTracks();
+    }
+    function playTrack(id) {
+      const t = audioTracks.find(x => x.id === id);
+      if (!t) return;
+      const el = document.getElementById('nasheed-audio');
+      el.src = URL.createObjectURL(t.blob);
+      el.play().catch(() => {});
+      document.getElementById('audio-title').textContent = t.name;
+      document.getElementById('audio-play-icon').className = 'fa-solid fa-pause';
+    }
+    function toggleAudioPlay() {
+      const el = document.getElementById('nasheed-audio');
+      if (!el.src) return toast('اختر نشيدًا من قسم الأناشيد أولًا.', 'info');
+      if (el.paused) { el.play(); document.getElementById('audio-play-icon').className = 'fa-solid fa-pause'; }
+      else { el.pause(); document.getElementById('audio-play-icon').className = 'fa-solid fa-play'; }
+    }
+    function seekAudio(sec) {
+      const el = document.getElementById('nasheed-audio');
+      if (el.src) el.currentTime = Math.max(0, el.currentTime + sec);
+    }
+    function setAudioVolume(v) { document.getElementById('nasheed-audio').volume = Number(v); }
+
+    async function fetchPrayerTimes() {
+      try {
+        const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(state.prayerCity)}&country=Egypt&method=${state.prayerMethod}`;
+        const r = await fetch(url);
+        const j = await r.json();
+        if (j && j.data && j.data.timings) {
+          state.prayerCache = { city: state.prayerCity, date: todayISO(), timings: j.data.timings };
+          saveState();
+          toast('تم تحديث مواقيت الصلاة وحفظها محليًا.', 'success');
+          render();
+        }
+      } catch {
+        toast('تعذر الاتصال؛ يتم عرض آخر مواقيت مخزنة محليًا.', 'warning');
+      }
+    }
+
+    function addTask() {
+      const title = document.getElementById('q-task-title')?.value.trim();
+      const sub = document.getElementById('q-task-sub')?.value || 'ar';
+      const min = Number(document.getElementById('q-task-min')?.value || 30);
+      if (!title) return;
+      state.tasks.unshift({ id: Date.now(), title, subject: sub, minutes: min, date: todayISO(), done: false });
+      saveState(); render(); toast('تمت إضافة المهمة.', 'success');
+    }
+    function toggleTask(id) {
+      state.tasks = state.tasks.map(t => {
+        if (t.id === id) {
+          const next = !t.done;
+          if (next) state.xp += 15;
+          return { ...t, done: next };
+        }
+        return t;
+      });
+      saveState(); render();
+    }
+    function rescheduleTask(id, days) {
+      state.tasks = state.tasks.map(t => t.id === id ? { ...t, date: addDaysISO(days) } : t);
+      saveState(); render(); toast('تمت إعادة توزيع المهمة بهدوء.', 'info');
+    }
+    function addDaysISO(d) { const dt = new Date(); dt.setDate(dt.getDate() + d); return dt.toISOString().slice(0, 10); }
+
+    function markFixedDone(id, sub) {
+      const key = `${todayISO()}_${id}`;
+      if (state.completedFixed[key]) return toast('تم تسجيل حضور هذه المحاضرة بالفعل اليوم.', 'warning');
+      state.completedFixed[key] = true;
+      state.xp += 20;
+      saveState(); render(); toast(`تم تسجيل ${sub} (+20 XP).`, 'success');
+    }
+
+    function addScheduleSlot() {
+      const day = Number(document.getElementById('sch-day').value);
+      const subject = document.getElementById('sch-sub').value.trim();
+      const time = document.getElementById('sch-time').value || '18:00';
+      if (!subject) return;
+      state.schedule.push({ id: 'sch-' + Date.now(), day, subject, time, durationMin: 60 });
+      saveState(); render();
+    }
+    function deleteScheduleSlot(id) {
+      if (!confirm('تأكيد حذف هذا الموعد؟')) return;
+      state.schedule = state.schedule.filter(s => s.id !== id);
+      saveState(); render();
+    }
+
+    function addLecture() {
+      const title = document.getElementById('lec-title').value.trim();
+      const chapter = document.getElementById('lec-chapter').value.trim() || 'فصل عام';
+      const accumulated = document.getElementById('lec-acc').checked;
+      if (!title) return;
+      state.lectures.unshift({ id: Date.now(), subject: activeSubject, chapter, title, stage: 0, accumulated, notes: '' });
+      saveState(); render();
+    }
+    function setLectureStage(id, stage) {
+      state.lectures = state.lectures.map(l => l.id === id ? { ...l, stage } : l);
+      state.xp += 10;
+      saveState(); render();
+    }
+
+    function addBookRecord() {
+      const subject = document.getElementById('bk-sub').value;
+      const source = document.getElementById('bk-src').value;
+      const title = document.getElementById('bk-title').value.trim();
+      const correct = Number(document.getElementById('bk-ok').value || 0);
+      const wrong = Number(document.getElementById('bk-no').value || 0);
+      const mastered = document.getElementById('bk-mastered').checked;
+      if (!title) return;
+      state.books.unshift({ id: Date.now(), subject, source, title, correct, wrong, mastered, date: todayISO() });
+      saveState(); render();
+    }
+
+    function addVocab() {
+      const word = document.getElementById('vc-word').value.trim();
+      const meaning = document.getElementById('vc-meaning').value.trim();
+      const example = document.getElementById('vc-example').value.trim();
+      if (!word || !meaning) return;
+      state.vocab.unshift({ id: Date.now(), word, meaning, example, level: 0, nextReview: todayISO(), history: [] });
+      saveState(); render();
+    }
+    function reviewVocab(id, ok) {
+      state.vocab = state.vocab.map(v => {
+        if (v.id !== id) return v;
+        const nextLevel = ok ? Math.min(state.vocabIntervals.length - 1, v.level + 1) : 0;
+        const days = ok ? state.vocabIntervals[nextLevel] : 1;
+        return { ...v, level: nextLevel, nextReview: addDaysISO(days), history: [...v.history, { date: todayISO(), ok }] };
+      });
+      saveState(); render();
+    }
+
+    function addPassage() {
+      const name = document.getElementById('ps-name').value.trim();
+      const total = Number(document.getElementById('ps-total').value || 0);
+      const ok = Number(document.getElementById('ps-ok').value || 0);
+      if (!name || total <= 0) return;
+      state.passages.unshift({ id: Date.now(), name, total, ok, date: todayISO() });
+      saveState(); render();
+    }
+
+    function saveJournalEntry() {
+      const mood = document.getElementById('j-mood').value;
+      const gratitude = document.getElementById('j-gratitude').value.trim();
+      const family = document.getElementById('j-family').value.trim();
+      const god = document.getElementById('j-god').value.trim();
+      const future = document.getElementById('j-future').value.trim();
+      const text = document.getElementById('j-text').value.trim();
+      if (!text && !gratitude && !future) return;
+      state.journalEntries.unshift({ id: Date.now(), date: todayISO(), mood, gratitude, family, god, future, text });
+      saveState(); render(); toast('تم حفظ جلستك بهدوء.', 'success');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ahmed-study-hub-pro-${todayISO()}.json`;
+      a.click();
+    }
+    function importBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          state = { ...cleanState(), ...parsed };
+          saveState(); render(); toast('تمت استعادة النسخة الاحتياطية بنجاح.', 'success');
+        } catch { toast('ملف JSON غير صالح.', 'error'); }
+      };
+      r.readAsText(file);
+    }
+
+    function card(html) {
+      return `<div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">${html}</div>`;
+    }
+
+    function renderHome() {
+      const now = new Date();
+      const dayIdx = now.getDay();
+      const todaySlots = state.schedule.filter(s => s.day === dayIdx);
+      const dueVocab = state.vocab.filter(v => v.nextReview <= todayISO());
+      const accLectures = state.lectures.filter(l => l.accumulated).length;
+      const todayTasks = state.tasks.filter(t => t.date <= todayISO());
+      const doneTasks = todayTasks.filter(t => t.done).length;
+      const pct = todayTasks.length ? Math.round((doneTasks / todayTasks.length) * 100) : 0;
+
+      return `
+        ${state.legacyImportedNotice ? card(`<div class="flex items-center justify-between text-xs"><span class="font-bold text-amber-500">تم العثور على بيانات قديمة في ash-v1 وقراءة المتاح بأمان دون حذف.</span><button onclick="state.legacyImportedNotice=false;saveState();render()" class="underline">إخفاء</button></div>`) : ''}
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold">أهلًا بك يا أحمد</h2>
+            <p class="text-sm text-slate-500">${now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} • خطوة ثابتة أفضل من سباق مرهق.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="navigate('focus')" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-bold">بدء جلسة مذاكرة</button>
+            <button onclick="openModal('إضافة مهمة سريعة', '<div class=space-y-3><input id=q-task-title class=\"w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm\" placeholder=\"عنوان المهمة...\" /><div class=grid grid-cols-2 gap-2><select id=q-task-sub class=\"px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm\">${SUBJECTS.map(s=>`<option value=${s.id}>${s.name}</option>`).join('')}</select><input id=q-task-min type=number value=30 class=\"px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm\" /></div><button onclick=\"addTask();closeModal()\" class=\"w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm\">حفظ</button></div>')" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">+ مهمة</button>
+            <button onclick="navigate('books')" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">+ درجة/كتاب</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          ${card(`<div class="text-xs text-slate-500">نسبة إنجاز اليوم</div><div class="text-2xl font-extrabold text-sky-500 mt-1">${pct}%</div>`)}
+          ${card(`<div class="text-xs text-slate-500">وقت التركيز الفعلي</div><div class="text-2xl font-extrabold text-emerald-500 mt-1">${state.totalFocusMinutes} د</div>`)}
+          ${card(`<div class="text-xs text-slate-500">محاضرات متراكمة</div><div class="text-2xl font-extrabold text-amber-500 mt-1">${accLectures}</div>`)}
+          ${card(`<div class="text-xs text-slate-500">كلمات مستحقة للمراجعة</div><div class="text-2xl font-extrabold text-purple-500 mt-1">${dueVocab.length}</div>`)}
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          ${card(`
+            <h3 class="font-extrabold mb-3">جدول اليوم (${DAYS_AR[dayIdx]})</h3>
+            <div class="space-y-2">
+              ${todaySlots.map(s => {
+                const done = !!state.completedFixed[`${todayISO()}_${s.id}`];
+                return `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-night-800 text-sm">
+                  <div><span class="font-bold">${s.subject}</span> <span class="text-xs text-slate-500">• ${formatTime12(s.time)}</span></div>
+                  <button onclick="markFixedDone('${s.id}','${s.subject}')" class="px-3 py-1 rounded-lg text-xs font-bold ${done ? 'bg-emerald-600 text-white' : 'bg-sky-600 text-white'}">${done ? 'تم التسجيل' : 'تسجيل حضور'}</button>
+                </div>`;
+              }).join('') || '<p class="text-sm text-slate-500">لا يوجد موعد ثابت اليوم؛ وقت مناسب للمراجعة أو الراحة.</p>'}
+            </div>
+          `)}
+
+          ${card(`
+            <h3 class="font-extrabold mb-3">أهم مهام اليوم</h3>
+            <div class="space-y-2">
+              ${todayTasks.slice(0, 5).map(t => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-night-800 text-sm">
+                  <button onclick="toggleTask(${t.id})" class="text-right ${t.done ? 'line-through text-slate-400' : 'font-bold'}">${t.title} <span class="text-xs text-slate-500">(${subjectName(t.subject)})</span></button>
+                  ${!t.done && t.date < todayISO() ? `<button onclick="rescheduleTask(${t.id},0)" class="text-xs px-2 py-1 rounded bg-amber-500 text-slate-950 font-bold">نقل لليوم</button>` : ''}
+                </div>
+              `).join('') || '<p class="text-sm text-slate-500">لا توجد مهام مسجلة بعد.</p>'}
+            </div>
+          `)}
+        </div>
+      `;
+    }
+
+    function renderSchedule() {
+      return `
+        ${card(`
+          <h2 class="text-xl font-extrabold mb-4">الجدول الدراسي الذكي</h2>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <select id="sch-day" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm">${DAYS_AR.map((d,i)=>`<option value=${i}>${d}</option>`).join('')}</select>
+            <input id="sch-sub" placeholder="المادة..." class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <input id="sch-time" type="time" value="18:00" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <button onclick="addScheduleSlot()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-bold">إضافة موعد</button>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${DAYS_AR.map((d, i) => {
+              const slots = state.schedule.filter(s => s.day === i);
+              return `<div class="p-4 rounded-2xl bg-slate-100 dark:bg-night-800 space-y-2">
+                <div class="font-extrabold text-sky-500">${d}</div>
+                ${slots.map(s => `<div class="flex items-center justify-between text-xs bg-white dark:bg-night-900 p-2.5 rounded-xl">
+                  <span><b>${s.subject}</b> — ${formatTime12(s.time)}</span>
+                  <button onclick="deleteScheduleSlot('${s.id}')" class="text-rose-500"><i class="fa-solid fa-trash"></i></button>
+                </div>`).join('') || '<div class="text-xs text-slate-500">لا يوجد موعد ثابت</div>'}
+              </div>`;
+            }).join('')}
+          </div>
+        `)}
+      `;
+    }
+
+    function renderSubjects() {
+      const list = state.lectures.filter(l => l.subject === activeSubject);
+      return `
+        <div class="flex flex-wrap gap-2">
+          ${SUBJECTS.map(s => `<button onclick="activeSubject='${s.id}';render()" class="px-4 py-2 rounded-xl text-sm font-bold ${activeSubject===s.id?'bg-sky-600 text-white':'bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800'}">${s.name}</button>`).join('')}
+        </div>
+        ${card(`
+          <h3 class="font-extrabold mb-3">إضافة محاضرة — ${subjectName(activeSubject)}</h3>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <input id="lec-chapter" placeholder="الفصل..." class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <input id="lec-title" placeholder="عنوان المحاضرة..." class="flex-1 min-w-48 px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <label class="flex items-center gap-1.5 text-xs font-bold"><input id="lec-acc" type="checkbox" /> متراكمة</label>
+            <button onclick="addLecture()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">إضافة</button>
+          </div>
+          <div class="space-y-3">
+            ${list.map(l => {
+              const pct = Math.round(((l.stage + 1) / MASTERY_STAGES.length) * 100);
+              return `<div class="p-4 rounded-2xl bg-slate-100 dark:bg-night-800 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div><b>${l.title}</b> <span class="text-xs text-slate-500">(${l.chapter})</span> ${l.accumulated ? '<span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-500">متراكمة</span>' : ''}</div>
+                  <span class="text-xs font-extrabold text-sky-500">${pct}%</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${MASTERY_STAGES.map((st, idx) => `<button onclick="setLectureStage(${l.id},${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${l.stage>=idx?'bg-emerald-600 text-white':'bg-white dark:bg-night-900'}">${st}</button>`).join('')}
+                </div>
+              </div>`;
+            }).join('') || '<p class="text-sm text-slate-500">لا توجد محاضرات مسجلة لهذه المادة بعد.</p>'}
+          </div>
+        `)}
+      `;
+    }
+
+    function renderBooks() {
+      const srcs = BOOK_SOURCES[activeSubject] || ['الامتحان'];
+      return `
+        ${card(`
+          <h3 class="font-extrabold mb-3">إدارة الكتب والمصادر والدرجات</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-2 mb-4">
+            <select id="bk-sub" onchange="activeSubject=this.value;render()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm">${SUBJECTS.map(s=>`<option value=${s.id} ${activeSubject===s.id?'selected':''}>${s.name}</option>`).join('')}</select>
+            <select id="bk-src" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm">${srcs.map(x=>`<option>${x}</option>`).join('')}</select>
+            <input id="bk-title" placeholder="اسم الواجب/الاختبار" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <input id="bk-ok" type="number" placeholder="صح" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <input id="bk-no" type="number" placeholder="خطأ" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <button onclick="addBookRecord()" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-sm font-bold">حفظ</button>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold mb-4"><input id="bk-mastered" type="checkbox" /> تم إتقان الأسئلة (وليس مجرد إنهاء الحل)</label>
+          <div class="space-y-2">
+            ${state.books.map(b => {
+              const total = b.correct + b.wrong;
+              const score = total ? Math.round((b.correct / total) * 100) : 0;
+              return `<div class="flex flex-wrap items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-night-800 text-sm">
+                <div><b>${subjectName(b.subject)} — ${b.source}:</b> ${b.title} <span class="text-xs text-slate-500">(${b.date})</span></div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-sky-500">${score}%</span>
+                  <span class="text-xs px-2 py-0.5 rounded ${b.mastered?'bg-emerald-600 text-white':'bg-slate-300 dark:bg-night-700'}">${b.mastered?'متقن':'منتهي فقط'}</span>
+                </div>
+              </div>`;
+            }).join('') || '<p class="text-sm text-slate-500">لا توجد درجات مسجلة بعد.</p>'}
+          </div>
+        `)}
+      `;
+    }
+
+    function renderVocab() {
+      const due = state.vocab.filter(v => v.nextReview <= todayISO());
+      return `
+        <div class="grid lg:grid-cols-2 gap-6">
+          ${card(`
+            <h3 class="font-extrabold mb-3">الكلمات الإنجليزية والمراجعة المتباعدة</h3>
+            <div class="grid grid-cols-3 gap-2 mb-3">
+              <input id="vc-word" placeholder="الكلمة" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+              <input id="vc-meaning" placeholder="المعنى" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+              <button onclick="addVocab()" class="rounded-xl bg-sky-600 text-white text-sm font-bold">إضافة</button>
+            </div>
+            <input id="vc-example" placeholder="مثال إنجليزي (اختياري)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm mb-3" />
+            <div class="text-xs text-slate-500 mb-2">مستحقة اليوم: ${due.length}</div>
+            <div class="space-y-2">
+              ${due.map(v => `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-night-800 text-sm">
+                <div><b>${v.word}</b> — ${v.meaning}</div>
+                <div class="flex gap-1.5">
+                  <button onclick="reviewVocab(${v.id},true)" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs font-bold">أتقنتها</button>
+                  <button onclick="reviewVocab(${v.id},false)" class="px-2.5 py-1 rounded bg-rose-600 text-white text-xs font-bold">أخطأت</button>
+                </div>
+              </div>`).join('') || '<p class="text-xs text-slate-500">لا توجد كلمات مستحقة اليوم.</p>'}
+            </div>
+          `)}
+          ${card(`
+            <h3 class="font-extrabold mb-3">قطع الفهم والقراءة الإنجليزية</h3>
+            <div class="flex gap-2 mb-3">
+              <input id="ps-name" placeholder="اسم/رقم القطعة" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+              <input id="ps-total" type="number" placeholder="الأسئلة" class="w-20 px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+              <input id="ps-ok" type="number" placeholder="الصحيح" class="w-20 px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+              <button onclick="addPassage()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">حفظ</button>
+            </div>
+            <div class="space-y-2">
+              ${state.passages.map(p => `<div class="flex justify-between p-3 rounded-xl bg-slate-100 dark:bg-night-800 text-sm"><span>${p.name}</span><b>${p.ok}/${p.total}</b></div>`).join('') || '<p class="text-xs text-slate-500">سجّل قطعك لمتابعة هدف القطعتين أسبوعيًا.</p>'}
+            </div>
+          `)}
+        </div>
+      `;
+    }
+
+    function renderFocus() {
+      return card(`
+        <h3 class="font-extrabold text-xl mb-4">مؤقت المذاكرة Pomodoro</h3>
+        <div class="text-center py-6">
+          <div id="pomo-clock" class="text-6xl font-extrabold text-sky-500">${String(state.pomodoro.focusMin).padStart(2,'0')}:00</div>
+          <div class="flex justify-center gap-2 mt-5">
+            <button onclick="pomoStart()" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold">بدء</button>
+            <button onclick="pomoPause()" class="px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold">إيقاف مؤقت</button>
+            <button onclick="pomoReset()" class="px-6 py-2.5 rounded-xl bg-slate-700 text-white font-bold">إعادة ضبط</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderReligion() {
+      const list = ADHKAR[activeAdhkarTab] || [];
+      const timings = state.prayerCache?.timings;
+      return `
+        <div class="grid lg:grid-cols-2 gap-6">
+          ${card(`
+            <h3 class="font-extrabold mb-3">الأذكار والعداد التفاعلي</h3>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              ${[['morning','الصباح'],['evening','المساء'],['sleep','النوم'],['prayer','بعد الصلاة'],['home','المنزل']].map(([k,l])=>`<button onclick="activeAdhkarTab='${k}';render()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${activeAdhkarTab===k?'bg-emerald-600 text-white':'bg-slate-100 dark:bg-night-800'}">${l}</button>`).join('')}
+            </div>
+            <div class="space-y-3">
+              ${list.map(a => {
+                const key = `${todayISO()}_${a.id}`;
+                const cur = state.adhkarProgress[key] || 0;
+                return `<div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-night-800 space-y-2">
+                  <p class="text-sm font-bold leading-relaxed">${a.text}</p>
+                  <div class="flex items-center justify-between text-xs text-slate-500">
+                    <span>المصدر: ${a.source}</span>
+                    <button onclick="state.adhkarProgress['${key}']=Math.min(${a.count},(${cur}+1));state.xp+=2;saveState();render()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">${cur} / ${a.count}</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          `)}
+          <div class="space-y-6">
+            ${card(`
+              <h3 class="font-extrabold mb-3">مواقيت الصلاة (تخزين محلي)</h3>
+              <div class="flex gap-2 mb-3">
+                <input id="pr-city" value="${state.prayerCity}" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+                <button onclick="state.prayerCity=document.getElementById('pr-city').value||'Cairo';fetchPrayerTimes()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-bold">تحديث</button>
+              </div>
+              ${timings ? `<div class="grid grid-cols-5 gap-2 text-center text-xs">
+                ${[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']].map(([k,l])=>`<div class="p-2.5 rounded-xl bg-slate-100 dark:bg-night-800"><div class="text-slate-500">${l}</div><div class="font-extrabold mt-1">${timings[k]}</div></div>`).join('')}
+              </div>` : '<p class="text-xs text-slate-500">اضغط تحديث لجلب المواقيت وحفظها محليًا.</p>'}
+            `)}
+            ${card(`
+              <h3 class="font-extrabold mb-3">المسبحة الإلكترونية</h3>
+              <div class="flex items-center gap-3">
+                <button onclick="state.tasbeeh++;state.xp+=1;saveState();render()" class="px-5 py-3 rounded-2xl bg-emerald-600 text-white font-extrabold">سبّح</button>
+                <button onclick="state.tasbeeh=0;saveState();render()" class="px-4 py-3 rounded-2xl bg-slate-200 dark:bg-night-800 text-xs font-bold">تصفير</button>
+                <span class="text-3xl font-extrabold text-emerald-500">${state.tasbeeh}</span>
+              </div>
+            `)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAcademy() {
+      return `
+        ${card(`
+          <h3 class="font-extrabold mb-3">أكاديمية تطوير الذات</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${ACADEMY_TRACKS.map(tr => `<div class="p-4 rounded-2xl bg-slate-100 dark:bg-night-800 space-y-2">
+              <div class="font-extrabold text-sky-500">${tr}</div>
+              <textarea rows="2" placeholder="ملاحظتك وتطبيقك العملي..." onchange="state.academyNotes['${tr}']=this.value;saveState()" class="w-full p-2 rounded-xl bg-white dark:bg-night-900 text-xs">${state.academyNotes[tr]||''}</textarea>
+            </div>`).join('')}
+          </div>
+        `)}
+        ${card(`
+          <h3 class="font-extrabold mb-3">مكتبة الكتب</h3>
+          <div class="grid sm:grid-cols-2 gap-3">
+            ${BOOKS_LIB.map(b => `<div class="p-4 rounded-2xl bg-slate-100 dark:bg-night-800 space-y-2">
+              <div class="flex justify-between"><b>${b.title}</b><span class="text-xs text-slate-500">${b.author}</span></div>
+              <p class="text-xs text-slate-500">${b.idea}</p>
+              <p class="text-xs font-bold text-emerald-500">${b.prompt}</p>
+              <textarea rows="2" placeholder="ملاحظاتك..." onchange="state.bookNotes['${b.id}']=this.value;saveState()" class="w-full p-2 rounded-xl bg-white dark:bg-night-900 text-xs">${state.bookNotes[b.id]||''}</textarea>
+            </div>`).join('')}
+          </div>
+        `)}
+      `;
+    }
+
+    function renderSelf() {
+      return `
+        ${card(`
+          <h3 class="font-extrabold mb-3">أحمد ونفسه — مساحة هادئة للتأمل</h3>
+          <div class="grid sm:grid-cols-2 gap-3 mb-3">
+            <input id="j-mood" placeholder="حالتي اليوم (هادئ، ممتن، مرهق...)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <input id="j-gratitude" placeholder="شيء ممتن له اليوم..." class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <input id="j-family" placeholder="العلاقة مع الأسرة..." class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+            <input id="j-god" placeholder="العلاقة بالله..." class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm" />
+          </div>
+          <input id="j-future" placeholder="رسالة قصيرة للمستقبل..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-800 text-sm mb-3" />
+          <textarea id="j-text" rows="3" placeholder="مراجعة اليوم والأفكار..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-night-800 text-sm mb-3"></textarea>
+          <button onclick="saveJournalEntry()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">حفظ الجلسة</button>
+          <div class="mt-4 space-y-2">
+            ${state.journalEntries.map(e => `<div class="p-3 rounded-xl bg-slate-100 dark:bg-night-800 text-xs space-y-1">
+              <div class="font-bold text-sky-500">${e.date} • ${e.mood || ''}</div>
+              ${e.gratitude ? `<div>امتنان: ${e.gratitude}</div>` : ''}
+              ${e.text ? `<div>${e.text}</div>` : ''}
+            </div>`).join('')}
+          </div>
+        `)}
+      `;
+    }
+
+    function renderNasheed() {
+      return card(`
+        <h3 class="font-extrabold mb-2">مشغل الأناشيد المحلي (MP3)</h3>
+        <p class="text-xs text-slate-500 mb-4">يُحفظ داخل IndexedDB للعمل دون إنترنت، لكن سعة المتصفح محدودة وقد تُمسح عند مسح بيانات الموقع.</p>
+        <input type="file" accept="audio/mpeg,audio/mp3" multiple onchange="addAudioFiles(this.files)" class="block mb-4 text-sm" />
+        <div class="space-y-2">
+          ${audioTracks.map(t => `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-night-800 text-sm">
+            <span class="truncate">${t.name}</span>
+            <button onclick="playTrack(${t.id})" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">تشغيل</button>
+          </div>`).join('') || '<p class="text-xs text-slate-500">لم تُضف ملفات MP3 بعد.</p>'}
+        </div>
+      `);
+    }
+
+    function renderReports() {
+      return card(`
+        <h3 class="font-extrabold mb-3">التقارير والنسخ الاحتياطي</h3>
+        <div class="grid sm:grid-cols-3 gap-3 mb-4 text-sm">
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-night-800">المهام المنجزة: <b>${state.tasks.filter(t=>t.done).length} / ${state.tasks.length}</b></div>
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-night-800">المحاضرات المسجلة: <b>${state.lectures.length}</b></div>
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-night-800">دقائق التركيز: <b>${state.totalFocusMinutes}</b></div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="exportBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">تصدير JSON</button>
+          <label class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-bold cursor-pointer">
+            استيراد JSON <input type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      `);
+    }
+
+    function render() {
+      const root = document.getElementById('page-root');
+      const map = {
+        home: renderHome, schedule: renderSchedule, subjects: renderSubjects, books: renderBooks,
+        vocab: renderVocab, focus: renderFocus, religion: renderReligion, academy: renderAcademy,
+        self: renderSelf, nasheed: renderNasheed, reports: renderReports
+      };
+      root.innerHTML = (map[currentPage] || renderHome)();
+      updateSidebar();
+    }
+
+    if (state.theme === 'light') document.documentElement.classList.remove('dark');
+    navigate('home');
+    loadAudioTracks();
+  </script>
+</body>
+</html>
